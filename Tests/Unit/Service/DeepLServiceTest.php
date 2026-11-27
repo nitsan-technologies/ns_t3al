@@ -30,8 +30,11 @@ final class DeepLServiceTest extends UnitTestCase
      *
      * @param list<string> $targets
      */
-    private function createSubject(array $targets = ['de', 'en-GB', 'en-US', 'ja', 'pt-BR', 'pt-PT', 'zh-Hans', 'zh-Hant'], ?\Closure $translate = null): DeepLService
-    {
+    private function createSubject(
+        array $targets = ['de', 'en-GB', 'en-US', 'ja', 'pt-BR', 'pt-PT', 'zh-Hans', 'zh-Hant'],
+        ?\Closure $translate = null,
+        string $apiUrl = self::TRANSLATE_URL
+    ): DeepLService {
         $translate ??= static fn (array $json): ResponseInterface => new JsonResponse(['translations' => array_map(
             static fn (string $text): array => ['detected_source_language' => 'EN', 'text' => $json['target_lang'] . ': ' . $text],
             $json['text']
@@ -42,7 +45,7 @@ final class DeepLServiceTest extends UnitTestCase
                 : $translate($options['json'], $uri)
         );
         $extensionConfiguration = $this->createStub(ExtensionConfiguration::class);
-        $extensionConfiguration->method('get')->willReturn(['deeplApiKey' => 'secret:fx', 'deeplApiUrl' => self::TRANSLATE_URL]);
+        $extensionConfiguration->method('get')->willReturn(['deeplApiKey' => 'secret:fx', 'deeplApiUrl' => $apiUrl]);
 
         return new class ($requestFactory, $extensionConfiguration, new DeepLLanguageProvider($requestFactory, $this->createCacheManager())) extends DeepLService {
             protected function translateProviderLabel(string $id): string
@@ -147,5 +150,27 @@ final class DeepLServiceTest extends UnitTestCase
 
         self::assertSame('false', $result['status']);
         self::assertTrue($result['retryLater']);
+    }
+
+    #[Test]
+    public function proApiUrlIsAccepted(): void
+    {
+        $pro = 'https://api.deepl.com/v2/translate';
+        $this->createSubject(apiUrl: $pro)->translateRequest('de', ['save' => 'Save']);
+
+        $translateRequests = array_values(array_filter($this->requests, static fn (array $request): bool => $request['uri'] === $pro));
+        self::assertCount(1, $translateRequests);
+    }
+
+    #[Test]
+    public function disallowedApiUrlFallsBackToTheFreeEndpoint(): void
+    {
+        $this->createSubject(apiUrl: 'https://127.0.0.1/v2/translate')->translateRequest('de', ['save' => 'Save']);
+
+        $translateRequests = array_values(array_filter(
+            $this->requests,
+            static fn (array $request): bool => $request['uri'] === DeepLService::DEFAULT_API_URL
+        ));
+        self::assertCount(1, $translateRequests);
     }
 }

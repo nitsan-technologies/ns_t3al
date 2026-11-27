@@ -199,7 +199,13 @@ class ModuleController extends ActionController implements LoggerAwareInterface
             'extType' => $extType,
             'allLanguagesList' => $languageOptions,
             'time' => time(),
-            'extSettings' => $this->extSettings,
+            // Presence flags only — never assign raw Extension Configuration secrets to Fluid.
+            'providerKeys' => [
+                'openai' => $this->aiProviderResolver->isConfigured('openai'),
+                'gemini' => $this->aiProviderResolver->isConfigured('gemini'),
+                'deepl' => $this->aiProviderResolver->isConfigured('deepl'),
+                'google' => $this->aiProviderResolver->isConfigured('google'),
+            ],
             'apiModelDefault' => $apiModel,
             'apiModelIs' => [
                 'openai' => $apiModel === 'openai',

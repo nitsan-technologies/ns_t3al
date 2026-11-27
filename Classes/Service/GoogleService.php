@@ -13,6 +13,12 @@ class GoogleService implements LoggerAwareInterface
 {
     use ProviderErrorTrait;
 
+    public const DEFAULT_API_URL = 'https://translation.googleapis.com/language/translate/v2';
+
+    private const ALLOWED_API_HOSTS = [
+        'translation.googleapis.com',
+    ];
+
     private const HTTP_TIMEOUT = 20;
 
     private const HTTP_CONNECT_TIMEOUT = 5;
@@ -29,7 +35,11 @@ class GoogleService implements LoggerAwareInterface
     ) {
         $this->requestFactory = $requestFactory;
         $extConfig = $extensionConfiguration->get('ns_t3al') ?? [];
-        $this->apiUrl = (string)($extConfig['googleApiUrl'] ?? '');
+        $this->apiUrl = self::resolveAllowedHttpsUrl(
+            (string)($extConfig['googleApiUrl'] ?? ''),
+            self::DEFAULT_API_URL,
+            self::ALLOWED_API_HOSTS
+        );
         $this->apiKey = (string)($extConfig['googleApiKey'] ?? '');
     }
 
@@ -39,7 +49,7 @@ class GoogleService implements LoggerAwareInterface
      */
     public function translateRequest(string $targetLang, array $labels): array
     {
-        if ($this->apiKey === '' || trim($this->apiUrl) === '') {
+        if ($this->apiKey === '') {
             return [
                 'status' => 'false',
                 'message' => $this->getProviderErrorMessage(),

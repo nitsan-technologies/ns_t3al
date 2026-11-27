@@ -86,4 +86,59 @@ trait ProviderErrorTrait
     {
         return (string)(LocalizationUtility::translate($id, 'ns_t3al') ?? '');
     }
+
+    /**
+     * Empty or disallowed outbound URLs fall back to the provider default (SSRF hardening).
+     *
+     * @param list<string> $allowedHostPatterns Exact host or "*.example.com"
+     */
+    protected static function resolveAllowedHttpsUrl(string $url, string $default, array $allowedHostPatterns): string
+    {
+        $url = trim($url);
+        if ($url === '') {
+            return $default;
+        }
+        return self::isAllowedHttpsUrl($url, $allowedHostPatterns) ? $url : $default;
+    }
+
+    /**
+     * @param list<string> $allowedHostPatterns
+     */
+    protected static function isAllowedHttpsUrl(string $url, array $allowedHostPatterns): bool
+    {
+        $parts = parse_url(trim($url));
+        if (!is_array($parts)) {
+            return false;
+        }
+        if (($parts['scheme'] ?? '') !== 'https') {
+            return false;
+        }
+        if (isset($parts['user']) || isset($parts['pass'])) {
+            return false;
+        }
+        if (isset($parts['port']) && (int)$parts['port'] !== 443) {
+            return false;
+        }
+
+        $host = strtolower((string)($parts['host'] ?? ''));
+        if ($host === '' || filter_var($host, FILTER_VALIDATE_IP) !== false) {
+            return false;
+        }
+
+        foreach ($allowedHostPatterns as $pattern) {
+            $pattern = strtolower($pattern);
+            if (str_starts_with($pattern, '*.')) {
+                $suffix = substr($pattern, 1);
+                if ($suffix !== '' && str_ends_with($host, $suffix) && $host !== ltrim($suffix, '.')) {
+                    return true;
+                }
+                continue;
+            }
+            if ($host === $pattern) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

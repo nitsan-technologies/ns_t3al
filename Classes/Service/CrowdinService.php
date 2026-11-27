@@ -7,7 +7,6 @@ namespace NITSAN\NsT3AL\Service;
 use GuzzleHttp\Exception\BadResponseException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Log\LoggerAwareInterface;
-use Psr\Log\LoggerAwareTrait;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Http\RequestFactory;
 use TYPO3\CMS\Core\Localization\LanguageService;
@@ -20,9 +19,19 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  */
 class CrowdinService implements LoggerAwareInterface
 {
-    use LoggerAwareTrait;
+    use ProviderErrorTrait;
 
     public const DEFAULT_API_URL = 'https://api.crowdin.com/api/v2/';
+
+    /**
+     * Public Crowdin API and Enterprise ({org}.api.crowdin.com).
+     *
+     * @var list<string>
+     */
+    private const ALLOWED_API_HOSTS = [
+        'api.crowdin.com',
+        '*.api.crowdin.com',
+    ];
 
     /** Crowdin directory that holds the TYPO3 system extensions (TYPO3 Core project layout). */
     public const DEFAULT_SYSTEM_EXTENSION_PATH = '/main/typo3/sysext';
@@ -95,12 +104,19 @@ class CrowdinService implements LoggerAwareInterface
     }
 
     /**
-     * Base URL with exactly one trailing slash; empty falls back to the public Crowdin API.
+     * Base URL with exactly one trailing slash; empty or disallowed hosts fall back to the public Crowdin API.
      */
     public static function normalizeApiUrl(string $url): string
     {
         $url = trim($url);
-        return ($url === '' ? rtrim(self::DEFAULT_API_URL, '/') : rtrim($url, '/')) . '/';
+        if ($url === '') {
+            return self::DEFAULT_API_URL;
+        }
+        $candidate = rtrim($url, '/') . '/';
+        if (!self::isAllowedHttpsUrl($candidate, self::ALLOWED_API_HOSTS)) {
+            return self::DEFAULT_API_URL;
+        }
+        return $candidate;
     }
 
     /**
