@@ -14,7 +14,7 @@ AI Localization
    nitsan/ns-t3al
 
 :Version:
-   1.0.0
+   1.0.1
 
 :Language:
    en

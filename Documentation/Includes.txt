@@ -7,7 +7,7 @@
 .. |extension_name| replace:: AI Localization
 .. |extension_key| replace:: ns_t3al
 .. |package_name| replace:: nitsan/ns-t3al
-.. |extension_version| replace:: 1.0.0
+.. |extension_version| replace:: 1.0.1
 .. |extension_state| replace:: stable
 .. |extension_license| replace:: GPL-2.0-or-later
 .. |extension_author| replace:: Team NITSAN // T3Planet

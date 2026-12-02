@@ -13,6 +13,7 @@ use NITSAN\NsT3AL\Tests\Unit\Support\DeepLTestDoublesTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Http\JsonResponse;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
@@ -172,5 +173,31 @@ final class DeepLServiceTest extends UnitTestCase
             static fn (array $request): bool => $request['uri'] === DeepLService::DEFAULT_API_URL
         ));
         self::assertCount(1, $translateRequests);
+    }
+
+    #[Test]
+    public function disallowedApiUrlIsLoggedAsWarningWithoutTheFullUrl(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('warning')->with(
+            self::stringContains('not allowed'),
+            ['setting' => 'deeplApiUrl', 'host' => '127.0.0.1']
+        );
+        $subject = $this->createSubject(apiUrl: 'https://user:secret@127.0.0.1/v2/translate');
+        $subject->setLogger($logger);
+
+        $subject->translateRequest('de', ['save' => 'Save']);
+        $subject->translateRequest('de', ['save' => 'Save']);
+    }
+
+    #[Test]
+    public function allowedApiUrlIsNotLogged(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::never())->method('warning');
+        $subject = $this->createSubject(apiUrl: 'https://api.deepl.com/v2/translate');
+        $subject->setLogger($logger);
+
+        $subject->translateRequest('de', ['save' => 'Save']);
     }
 }

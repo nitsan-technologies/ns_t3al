@@ -15,8 +15,8 @@ googleApiUrl = https://translation.googleapis.com/language/translate/v2
 
 # cat=Gemini settings//16; type=string; label=API Key
 geminiApiKey =
-# cat=Gemini settings//17; type=options[gemini-3.8-flash, gemini-2.5-flash, gemini-2.5-flash-lite, gemini-3.6-flash]; label=Model
-geminiApiModel = gemini-3.8-flash
+# cat=Gemini settings//17; type=options[gemini-2.5-flash, gemini-2.5-flash-lite, gemini-3.6-flash]; label=Model
+geminiApiModel = gemini-2.5-flash
 
 # cat=Crowdin settings//18; type=user[NITSAN\NsT3AL\Configuration\PasswordField->render]; label=Access Token
 accessToken =

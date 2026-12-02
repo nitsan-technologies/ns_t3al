@@ -35,10 +35,11 @@ class GoogleService implements LoggerAwareInterface
     ) {
         $this->requestFactory = $requestFactory;
         $extConfig = $extensionConfiguration->get('ns_t3al') ?? [];
-        $this->apiUrl = self::resolveAllowedHttpsUrl(
+        $this->apiUrl = $this->resolveAllowedHttpsUrl(
             (string)($extConfig['googleApiUrl'] ?? ''),
             self::DEFAULT_API_URL,
-            self::ALLOWED_API_HOSTS
+            self::ALLOWED_API_HOSTS,
+            'googleApiUrl'
         );
         $this->apiKey = (string)($extConfig['googleApiKey'] ?? '');
     }
@@ -49,6 +50,7 @@ class GoogleService implements LoggerAwareInterface
      */
     public function translateRequest(string $targetLang, array $labels): array
     {
+        $this->logRejectedApiUrls();
         if ($this->apiKey === '') {
             return [
                 'status' => 'false',

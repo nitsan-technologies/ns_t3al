@@ -16,7 +16,7 @@ class GeminiService implements LoggerAwareInterface
     private const API_ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models/';
 
     /** Current stable default for translation workloads. */
-    private const DEFAULT_MODEL = 'gemini-3.8-flash';
+    private const DEFAULT_MODEL = 'gemini-2.5-flash';
 
     /**
      * Models offered in the Translate toolbar and Extension Settings; anything else is never sent.
@@ -27,10 +27,9 @@ class GeminiService implements LoggerAwareInterface
         'gemini-2.5-flash',
         'gemini-2.5-flash-lite',
         'gemini-3.6-flash',
-        'gemini-3.8-flash',
     ];
 
-    private const HTTP_TIMEOUT = 60;
+    private const HTTP_TIMEOUT = 20;
 
     private const HTTP_CONNECT_TIMEOUT = 5;
 

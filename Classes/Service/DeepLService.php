@@ -41,10 +41,11 @@ class DeepLService implements LoggerAwareInterface
         $this->requestFactory = $requestFactory;
         $this->languageProvider = $languageProvider;
         $extConfig = $extensionConfiguration->get('ns_t3al') ?? [];
-        $this->apiUrl = self::resolveAllowedHttpsUrl(
+        $this->apiUrl = $this->resolveAllowedHttpsUrl(
             (string)($extConfig['deeplApiUrl'] ?? ''),
             self::DEFAULT_API_URL,
-            self::ALLOWED_API_HOSTS
+            self::ALLOWED_API_HOSTS,
+            'deeplApiUrl'
         );
         $this->apiKey = (string)($extConfig['deeplApiKey'] ?? '');
     }
@@ -56,6 +57,7 @@ class DeepLService implements LoggerAwareInterface
      */
     public function translateRequest(string $targetLangIso, array $labels): array
     {
+        $this->logRejectedApiUrls();
         $targetLang = DeepLLanguageMapper::resolve(
             $targetLangIso,
             $this->languageProvider->getTargetLanguages($this->apiUrl, $this->apiKey)

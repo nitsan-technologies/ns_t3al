@@ -9,8 +9,11 @@ use NITSAN\NsT3AL\Tests\Unit\Support\RecordingRequestFactoryTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Http\JsonResponse;
+use TYPO3\CMS\Core\Log\LogManager;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 final class CrowdinServiceTest extends UnitTestCase
@@ -182,6 +185,21 @@ final class CrowdinServiceTest extends UnitTestCase
         $this->createListService([], ['crowdinApiUrl' => 'https://acme.api.crowdin.com/api/v2'])->fetchProject(5);
 
         self::assertSame($enterprise . 'projects/5', $this->requests[0]['uri']);
+    }
+
+    #[Test]
+    public function disallowedApiUrlIsLoggedAsWarningWithoutTheFullUrl(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('warning')->with(
+            self::stringContains('not allowed'),
+            ['setting' => 'crowdinApiUrl', 'host' => 'evil.example']
+        );
+        $logManager = $this->createStub(LogManager::class);
+        $logManager->method('getLogger')->willReturn($logger);
+        GeneralUtility::setSingletonInstance(LogManager::class, $logManager);
+
+        $this->createListService([], ['crowdinApiUrl' => 'https://user:secret@evil.example/api/v2/']);
     }
 
     /**

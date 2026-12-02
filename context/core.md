@@ -11,7 +11,7 @@
 | Extension key | `ns_t3al` |
 | Title / description | `composer.json` `description` = `AI-Powered XLIFF Translation - <short description>`: TYPO3 v14 takes the title from the text before the first ` - ` (Breaking #108304). `ext_emconf.php` `title` / `description` hold the same two parts. No URLs in either; product page in `homepage`, support in `support.issues` (both `t3planet.de`). Guarded by `Tests/Unit/ExtensionMetadataTest.php` |
 | Extbase name | `NsT3AL` |
-| Version | `1.0.0` (see `ext_emconf.php`) |
+| Version | `1.0.1` (see `ext_emconf.php`) |
 | Category | Backend (`be`) |
 | TYPO3 | `12.4.0–14.9.99` (Composer: `^12.4 \|\| ^13.4 \|\| ^14.3`) |
 | Depends | `typo3/cms-core`, `cms-backend`, `cms-extbase`, `cms-extensionmanager` (`ListUtility`), `cms-fluid` — all declared in `composer.json` + `ext_emconf.php`; `ns_license` `14.5.0–14.9.99` (Composer `nitsan/ns-license: ^14.5`) |

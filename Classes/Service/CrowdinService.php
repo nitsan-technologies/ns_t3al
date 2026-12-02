@@ -88,13 +88,18 @@ class CrowdinService implements LoggerAwareInterface
         $extConf = $extensionConfiguration->get('ns_t3al');
         $this->extConf = is_array($extConf) ? $extConf : [];
         $this->accessToken = trim((string)($this->extConf['accessToken'] ?? ''));
-        $this->apiUrl = self::normalizeApiUrl((string)($this->extConf['crowdinApiUrl'] ?? ''));
+        $configuredApiUrl = trim((string)($this->extConf['crowdinApiUrl'] ?? ''));
+        $this->apiUrl = self::normalizeApiUrl($configuredApiUrl);
         $this->systemExtensionPath = self::normalizeDirectoryPath((string)($this->extConf['crowdinSystemExtensionPath'] ?? ''));
         if ($this->logger === null) {
             $this->setLogger(
                 GeneralUtility::makeInstance(LogManager::class)
                     ->getLogger(static::class)
             );
+        }
+        if ($configuredApiUrl !== '' && !self::isAllowedHttpsUrl(rtrim($configuredApiUrl, '/') . '/', self::ALLOWED_API_HOSTS)) {
+            $this->rememberRejectedApiUrl('crowdinApiUrl', $configuredApiUrl);
+            $this->logRejectedApiUrls();
         }
     }
 

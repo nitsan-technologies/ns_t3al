@@ -98,7 +98,7 @@
         "typo3/cms": {
             "web-dir": ".Build/public",
             "extension-key": "ns_t3al",
-            "version": "1.0.0"
+            "version": "1.0.1"
         }
     }
 }
