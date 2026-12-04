@@ -50,8 +50,8 @@ final class GeminiServiceTest extends UnitTestCase
         yield 'no request: configured model' => ['', 'gemini-2.5-flash-lite', 'gemini-2.5-flash-lite'];
         yield 'unknown request: configured model' => ['gemini-1.0-ultra', 'gemini-2.5-flash-lite', 'gemini-2.5-flash-lite'];
         yield 'path injection: configured model' => ['../../files', 'gemini-2.5-flash-lite', 'gemini-2.5-flash-lite'];
-        yield 'unknown request and configured: default' => ['x', 'gemini-pro-custom', 'gemini-2.5-flash'];
-        yield 'nothing set: default' => ['', '', 'gemini-2.5-flash'];
+        yield 'unknown request and configured: default' => ['x', 'gemini-pro-custom', 'gemini-3.8-flash'];
+        yield 'nothing set: default' => ['', '', 'gemini-3.8-flash'];
     }
 
     #[Test]
