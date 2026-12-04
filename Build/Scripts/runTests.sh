@@ -520,21 +520,26 @@ case ${TEST_SUITE} in
         cleanComposer
         stashComposerFiles
         COMMAND=(composer install "$@")
-        ${CONTAINER_BIN} run "${CONTAINER_COMMON_PARAMS[@]}" --name composer-install-${SUFFIX} -e COMPOSER_CACHE_DIR=.cache/composer -e COMPOSER_ROOT_VERSION=${COMPOSER_ROOT_VERSION} ${IMAGE_PHP} "${COMMAND[@]}"
+        ${CONTAINER_BIN} run "${CONTAINER_COMMON_PARAMS[@]}" --name composer-install-${SUFFIX} -e COMPOSER_CACHE_DIR=.cache/composer -e COMPOSER_ROOT_VERSION=${COMPOSER_ROOT_VERSION} -e COMPOSER_MAX_PARALLEL_HTTP=1 ${IMAGE_PHP} "${COMMAND[@]}"
         SUITE_EXIT_CODE=$?
         restoreComposerFiles
         ;;
     composerInstallHighest)
         cleanComposer
         stashComposerFiles
-        ${CONTAINER_BIN} run "${CONTAINER_COMMON_PARAMS[@]}" --name composer-install-highest-${SUFFIX} -e COMPOSER_CACHE_DIR=.cache/composer -e COMPOSER_ROOT_VERSION=${COMPOSER_ROOT_VERSION} ${IMAGE_PHP} /bin/bash -c "
+        # Retry once after a clean vendor tree: parallel extract can race on Docker mounts
+        # (e.g. composer/class-map-generator "Failed to open directory").
+        ${CONTAINER_BIN} run "${CONTAINER_COMMON_PARAMS[@]}" --name composer-install-highest-${SUFFIX} -e COMPOSER_CACHE_DIR=.cache/composer -e COMPOSER_ROOT_VERSION=${COMPOSER_ROOT_VERSION} -e COMPOSER_MAX_PARALLEL_HTTP=1 ${IMAGE_PHP} /bin/bash -c "
             composer require --no-ansi --no-interaction --no-progress --no-install \
               typo3/cms-core:${TYPO3_CONSTRAINT} \
               typo3/cms-backend:${TYPO3_CONSTRAINT} \
               typo3/cms-extbase:${TYPO3_CONSTRAINT} \
               typo3/cms-extensionmanager:${TYPO3_CONSTRAINT} \
               typo3/cms-fluid:${TYPO3_CONSTRAINT} || exit 1
-            composer update --no-progress --no-interaction  || exit 1
+            if ! composer update --no-progress --no-interaction; then
+              rm -rf .Build/vendor
+              composer update --no-progress --no-interaction || exit 1
+            fi
             composer show || exit 1
         "
         SUITE_EXIT_CODE=$?
@@ -543,14 +548,17 @@ case ${TEST_SUITE} in
     composerInstallLowest)
         cleanComposer
         stashComposerFiles
-        ${CONTAINER_BIN} run "${CONTAINER_COMMON_PARAMS[@]}" --name composer-install-lowest-${SUFFIX} -e COMPOSER_CACHE_DIR=.cache/composer -e COMPOSER_ROOT_VERSION=${COMPOSER_ROOT_VERSION} ${IMAGE_PHP} /bin/bash -c "
+        ${CONTAINER_BIN} run "${CONTAINER_COMMON_PARAMS[@]}" --name composer-install-lowest-${SUFFIX} -e COMPOSER_CACHE_DIR=.cache/composer -e COMPOSER_ROOT_VERSION=${COMPOSER_ROOT_VERSION} -e COMPOSER_MAX_PARALLEL_HTTP=1 ${IMAGE_PHP} /bin/bash -c "
             composer require --no-ansi --no-interaction --no-progress --no-install \
               typo3/cms-core:${TYPO3_CONSTRAINT} \
               typo3/cms-backend:${TYPO3_CONSTRAINT} \
               typo3/cms-extbase:${TYPO3_CONSTRAINT} \
               typo3/cms-extensionmanager:${TYPO3_CONSTRAINT} \
               typo3/cms-fluid:${TYPO3_CONSTRAINT} || exit 1
-            composer update --no-ansi --no-interaction --no-progress --with-dependencies --prefer-lowest || exit 1
+            if ! composer update --no-ansi --no-interaction --no-progress --with-dependencies --prefer-lowest; then
+              rm -rf .Build/vendor
+              composer update --no-ansi --no-interaction --no-progress --with-dependencies --prefer-lowest || exit 1
+            fi
             composer show || exit 1
         "
         SUITE_EXIT_CODE=$?
