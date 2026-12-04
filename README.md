@@ -1,4 +1,4 @@
-[![Latest Stable Version](https://img.shields.io/badge/Stable-1.0.0-success)](https://extensions.typo3.org/extension/ns_t3al)
+[![Latest Stable Version](https://img.shields.io/badge/Stable-1.0.1-success)](https://extensions.typo3.org/extension/ns_t3al)
 [![AI-Powered XLIFF Translation Github](https://img.shields.io/badge/AI--Localization-informational?logo=github)](https://github.com/nitsan-technologies/ns_t3al)
 [![TYPO3 14](https://img.shields.io/badge/TYPO3-14-important.svg?logo=typo3)](https://get.typo3.org/version/14)
 [![TYPO3 13](https://img.shields.io/badge/TYPO3-13-important.svg?logo=typo3)](https://get.typo3.org/version/13)

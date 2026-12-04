@@ -9,15 +9,18 @@ use NITSAN\NsT3AL\Tests\Unit\Support\RecordingRequestFactoryTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
+use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Http\JsonResponse;
+use TYPO3\CMS\Core\Log\LogManager;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Unit\UnitTestCase;
 
 final class CrowdinServiceTest extends UnitTestCase
 {
     use RecordingRequestFactoryTrait;
 
-    private const API_URL = 'https://api.crowdin.test/api/v2/';
+    private const API_URL = 'https://api.crowdin.com/api/v2/';
 
     protected bool $resetSingletonInstances = true;
 
@@ -163,6 +166,8 @@ final class CrowdinServiceTest extends UnitTestCase
             'without slash' => ['https://acme.api.crowdin.com/api/v2', 'https://acme.api.crowdin.com/api/v2/'],
             'several slashes and spaces' => [' https://api.crowdin.com/api/v2// ', 'https://api.crowdin.com/api/v2/'],
             'empty' => ['', CrowdinService::DEFAULT_API_URL],
+            'disallowed host falls back' => ['https://evil.example/api/v2/', CrowdinService::DEFAULT_API_URL],
+            'http falls back' => ['http://api.crowdin.com/api/v2/', CrowdinService::DEFAULT_API_URL],
         ];
     }
 
@@ -176,9 +181,25 @@ final class CrowdinServiceTest extends UnitTestCase
     #[Test]
     public function requestsUseTheNormalizedApiUrl(): void
     {
-        $this->createListService([], ['crowdinApiUrl' => 'https://api.crowdin.test/api/v2'])->fetchProject(5);
+        $enterprise = 'https://acme.api.crowdin.com/api/v2/';
+        $this->createListService([], ['crowdinApiUrl' => 'https://acme.api.crowdin.com/api/v2'])->fetchProject(5);
 
-        self::assertSame(self::API_URL . 'projects/5', $this->requests[0]['uri']);
+        self::assertSame($enterprise . 'projects/5', $this->requests[0]['uri']);
+    }
+
+    #[Test]
+    public function disallowedApiUrlIsLoggedAsWarningWithoutTheFullUrl(): void
+    {
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->expects(self::once())->method('warning')->with(
+            self::stringContains('not allowed'),
+            ['setting' => 'crowdinApiUrl', 'host' => 'evil.example']
+        );
+        $logManager = $this->createStub(LogManager::class);
+        $logManager->method('getLogger')->willReturn($logger);
+        GeneralUtility::setSingletonInstance(LogManager::class, $logManager);
+
+        $this->createListService([], ['crowdinApiUrl' => 'https://user:secret@evil.example/api/v2/']);
     }
 
     /**

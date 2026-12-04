@@ -13,6 +13,14 @@ class DeepLService implements LoggerAwareInterface
 {
     use ProviderErrorTrait;
 
+    public const DEFAULT_API_URL = 'https://api-free.deepl.com/v2/translate';
+
+    /** Free and Pro DeepL translate hosts. */
+    private const ALLOWED_API_HOSTS = [
+        'api-free.deepl.com',
+        'api.deepl.com',
+    ];
+
     private const HTTP_TIMEOUT = 20;
 
     private const HTTP_CONNECT_TIMEOUT = 5;
@@ -33,7 +41,12 @@ class DeepLService implements LoggerAwareInterface
         $this->requestFactory = $requestFactory;
         $this->languageProvider = $languageProvider;
         $extConfig = $extensionConfiguration->get('ns_t3al') ?? [];
-        $this->apiUrl = (string)($extConfig['deeplApiUrl'] ?? 'https://api-free.deepl.com/v2/translate');
+        $this->apiUrl = $this->resolveAllowedHttpsUrl(
+            (string)($extConfig['deeplApiUrl'] ?? ''),
+            self::DEFAULT_API_URL,
+            self::ALLOWED_API_HOSTS,
+            'deeplApiUrl'
+        );
         $this->apiKey = (string)($extConfig['deeplApiKey'] ?? '');
     }
 
@@ -44,6 +57,7 @@ class DeepLService implements LoggerAwareInterface
      */
     public function translateRequest(string $targetLangIso, array $labels): array
     {
+        $this->logRejectedApiUrls();
         $targetLang = DeepLLanguageMapper::resolve(
             $targetLangIso,
             $this->languageProvider->getTargetLanguages($this->apiUrl, $this->apiKey)

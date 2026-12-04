@@ -5,22 +5,22 @@ openaiApiModel = gpt-5.6-terra
 
 # cat=Deepl Settings/12; type=string; label= Deepl API Key
 deeplApiKey =
-# cat=Deepl Settings/13; type=string; label= Deepl API Url
+# cat=Deepl Settings/13; type=string; label= Deepl API Url: Free (api-free.deepl.com) or Pro (api.deepl.com) only
 deeplApiUrl = https://api-free.deepl.com/v2/translate
 
 # cat=Google Translate Settings/14; type=string; label= Google translate API Key
 googleApiKey =
-# cat=Google Translate Settings/15; type=string; label= Google translate API Url
+# cat=Google Translate Settings/15; type=string; label= Google translate API Url: translation.googleapis.com only
 googleApiUrl = https://translation.googleapis.com/language/translate/v2
 
 # cat=Gemini settings//16; type=string; label=API Key
 geminiApiKey =
-# cat=Gemini settings//17; type=options[gemini-2.5-flash, gemini-2.5-flash-lite, gemini-3.6-flash]; label=Model
-geminiApiModel = gemini-2.5-flash
+# cat=Gemini settings//17; type=options[gemini-3.8-flash, gemini-2.5-flash, gemini-2.5-flash-lite, gemini-3.6-flash]; label=Model
+geminiApiModel = gemini-3.8-flash
 
 # cat=Crowdin settings//18; type=user[NITSAN\NsT3AL\Configuration\PasswordField->render]; label=Access Token
 accessToken =
-# cat=Crowdin settings//19; type=string; label=Crowdin ApiUrl: Base URL of the Crowdin API v2 (a missing trailing slash is added)
+# cat=Crowdin settings//19; type=string; label=Crowdin ApiUrl: api.crowdin.com or {org}.api.crowdin.com (Enterprise)
 crowdinApiUrl = https://api.crowdin.com/api/v2/
 # cat=Crowdin settings//20; type=string; label=Crowdin system extension path: Crowdin directory that contains the TYPO3 system extensions (TYPO3 Core project layout)
 crowdinSystemExtensionPath = /main/typo3/sysext
